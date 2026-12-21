@@ -1,0 +1,78 @@
+diff --git a/include/rex/graphics/shared_memory.h b/include/rex/graphics/shared_memory.h
+index 4d85a2b5..4ff4ca9f 100644
+--- a/include/rex/graphics/shared_memory.h
++++ b/include/rex/graphics/shared_memory.h
+@@ -29,6 +29,8 @@ class SharedMemory {
+   static constexpr uint32_t kBufferSize = 1 << kBufferSizeLog2;
+ 
+   virtual ~SharedMemory();
++  // NHL 2K8 port: read-only guest memory access for the texture dump.
++  memory::Memory& guest_memory() const { return memory_; }
+   // Call in the implementation-specific ClearCache.
+   virtual void ClearCache();
+   void SetSystemPageBlocksValidWithGpuDataWritten();
+diff --git a/src/graphics/pipeline/texture/cache.cpp b/src/graphics/pipeline/texture/cache.cpp
+index 76f5600c..28ced37d 100644
+--- a/src/graphics/pipeline/texture/cache.cpp
++++ b/src/graphics/pipeline/texture/cache.cpp
+@@ -11,6 +11,10 @@
+ 
+ #include <algorithm>
+ #include <cstdint>
++#include <cstdio>
++#include <mutex>
++#include <string>
++#include <unordered_set>
+ #include <utility>
+ 
+ #include <rex/assert.h>
+@@ -413,6 +417,32 @@ bool TextureCache::PrepareTextureLoad(Texture& texture, PendingTextureLoad& pend
+   return true;
+ }
+ 
++// NHL 2K8 port: write each guest texture's base level once (raw, as in guest memory) for asset analysis.
++REXCVAR_DEFINE_STRING(dump_textures, "", "GPU", "Folder to write raw guest textures to (empty = off)");
++
++static void DumpGuestTexture(const uint8_t* data, uint32_t size, uint32_t width, uint32_t height,
++                             uint32_t format, uint32_t endian, uint32_t tiled, uint32_t pitch,
++                             uint32_t mip_max) {
++  static std::mutex mutex;
++  static std::unordered_set<uint64_t> seen;
++  uint64_t hash = 1469598103934665603ULL;
++  for (uint32_t i = 0; i < size; ++i) {
++    hash = (hash ^ data[i]) * 1099511628211ULL;
++  }
++  std::lock_guard<std::mutex> lock(mutex);
++  if (!seen.insert(hash).second) {
++    return;
++  }
++  char name[160];
++  std::snprintf(name, sizeof(name), "/%ux%u_f%u_e%u_t%u_p%u_m%u_%016llX.bin", width, height, format,
++                endian, tiled, pitch, mip_max, static_cast<unsigned long long>(hash));
++  std::string path = REXCVAR_GET(dump_textures) + name;
++  if (FILE* f = std::fopen(path.c_str(), "wb")) {
++    std::fwrite(data, 1, size, f);
++    std::fclose(f);
++  }
++}
++
+ bool TextureCache::CommitPreparedTextureLoad(const PendingTextureLoad& pending_load) {
+   if (!pending_load.texture || (!pending_load.load_base && !pending_load.load_mips)) {
+     return true;
+@@ -435,6 +465,16 @@ bool TextureCache::CommitPreparedTextureLoad(const PendingTextureLoad& pending_l
+     }
+   }
+ 
++  if (!REXCVAR_GET(dump_textures).empty() && pending_load.load_base && !texture_key.scaled_resolve) {
++    const uint8_t* guest = shared_memory().guest_memory().TranslatePhysical(texture_key.base_page << 12);
++    if (guest) {
++      DumpGuestTexture(guest, texture.GetGuestBaseSize(), texture_key.width_minus_1 + 1,
++                       texture_key.height_minus_1 + 1, uint32_t(texture_key.format),
++                       uint32_t(texture_key.endianness), texture_key.tiled, texture_key.pitch << 5,
++                       texture_key.mip_max_level);
++    }
++  }
++
+   if (!LoadTextureDataFromResidentMemoryImpl(texture, pending_load.load_base,
+                                              pending_load.load_mips)) {
+     return false;
