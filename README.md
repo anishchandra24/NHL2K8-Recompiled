@@ -87,7 +87,7 @@ If you prefer to do it by hand, or the setup program does not work for you:
         git clone https://github.com/anishchandra24/NHL2K8-Recompiled.git C:\NHL2K8
 
 3. Open the `C:\NHL2K8` folder and double-click `setup.bat`. When it asks, type the path to your extracted game folder (the folder that contains `default.xex`) and press Enter.
-4. Wait. Setup checks your tools and game files, downloads the ReXGlue SDK at the exact version this project uses, applies its five SDK patches (music playback, a recompiler fix, a color fix, custom soundtracks and online play), builds the SDK, generates the game's code from your `default.xex`, builds the game, and creates a desktop shortcut. It took about 12 minutes on a fast 8-core laptop and about 21 minutes on a slower 4-core desktop, both including the downloads. Slower PCs or connections will take longer.
+4. Wait. Setup checks your tools and game files, downloads the ReXGlue SDK at the exact version this project uses, applies its SDK patches (music playback, two recompiler fixes, a color fix, custom soundtracks, online play and graphics speed-ups), builds the SDK, generates the game's code from your `default.xex`, builds the game, and creates a desktop shortcut. It took about 12 minutes on a fast 8-core laptop and about 21 minutes on a slower 4-core desktop, both including the downloads. Slower PCs or connections will take longer.
 5. Start the game from the "NHL 2K8 Recompiled" shortcut on your desktop, or run `dist\Launch NHL 2K8.bat`.
 
 Notes:
@@ -95,6 +95,7 @@ Notes:
 - At the end, setup offers to add a Windows Firewall rule named "NHL 2K8 Recompiled (online play)" so other players can reach your game: click OK, then Yes when Windows asks for permission for "Network Command Shell". Click Cancel if you will never play online; the game works without it. Run `setup.bat -NoFirewall` to skip this step.
 - To set a gamertag for online play, run `setup.bat -Gamertag "YourName"` (letters, numbers and spaces, up to 15). It is remembered for later runs.
 - If setup stops, it prints what went wrong. Fix the problem and run `setup.bat` again; finished steps are skipped. Detailed logs are in `.local\logs`.
+- If setup says Clang was not found: open the Visual Studio Installer, click Modify next to Visual Studio 2022 (or the Build Tools), open the "Individual components" tab, tick "C++ Clang Compiler for Windows", click Modify, then run `setup.bat` again. It is easy to miss with the Build Tools. A tester also got it working with a separate LLVM install placed first in PATH.
 - Options: run `setup.bat -NoShortcut` for no desktop shortcut, `setup.bat -SkipIcon` to skip the game's icon, or `setup.bat -Rebuild` to rebuild the SDK from scratch.
 - The game's icon is read from your own copy of the game (your `default.xex`) during setup. The icon is not part of this repository.
 - Setup creates a folder named `assets` inside the project. It is a link to your game folder, not a copy. Before deleting the project folder by hand, open a command prompt in it and run `rmdir assets`, so your game files are not touched. The uninstaller does this for you.
@@ -131,7 +132,7 @@ What works: Quick Match and Custom Match (player matches), tested on two PCs on 
 
 ## Higher resolution
 
-The game renders at 720p by default. To render at a higher resolution, close the game, right-click the "NHL 2K8 Recompiled" shortcut, choose Properties, and add ` --resolution_scale=2` to the end of the Target box (2 gives 1440p, 3 gives 4K). This needs a stronger graphics card. Changing the display resolution in the F4 settings screen only stretches the 720p picture.
+The game renders at 720p by default. To render at a higher resolution, close the game, right-click the "NHL 2K8 Recompiled" shortcut, choose Properties, and add ` --resolution_scale=2` to the end of the Target box (2 gives 1440p, 3 gives 4K). This needs a stronger graphics card. A tester with a Ryzen 7 7800X3D and a Radeon RX 7900 XTX played full matches at 2 with no slowdown. Changing the display resolution in the F4 settings screen only stretches the 720p picture.
 
 ## Legend player names
 
