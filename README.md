@@ -87,7 +87,7 @@ If you prefer to do it by hand, or the setup program does not work for you:
         git clone https://github.com/anishchandra24/NHL2K8-Recompiled.git C:\NHL2K8
 
 3. Open the `C:\NHL2K8` folder and double-click `setup.bat`. When it asks, type the path to your extracted game folder (the folder that contains `default.xex`) and press Enter.
-4. Wait. Setup checks your tools and game files, downloads the ReXGlue SDK at the exact version this project uses, applies its SDK patches (music playback, two recompiler fixes, a color fix, custom soundtracks, online play and graphics speed-ups), builds the SDK, generates the game's code from your `default.xex`, builds the game, and creates a desktop shortcut. It took about 12 minutes on a fast 8-core laptop and about 21 minutes on a slower 4-core desktop, both including the downloads. Slower PCs or connections will take longer.
+4. Wait. Setup checks your tools and game files, downloads the ReXGlue SDK at the exact version this project uses, applies its SDK patches (music playback, two recompiler fixes, a color fix, custom soundtracks, online play, graphics speed-ups and an optional texture dump for modders), builds the SDK, generates the game's code from your `default.xex`, builds the game, and creates a desktop shortcut. It took about 12 minutes on a fast 8-core laptop and about 21 minutes on a slower 4-core desktop, both including the downloads. Slower PCs or connections will take longer.
 5. Start the game from the "NHL 2K8 Recompiled" shortcut on your desktop, or run `dist\Launch NHL 2K8.bat`.
 
 Notes:
@@ -133,6 +133,10 @@ What works: Quick Match and Custom Match (player matches), tested on two PCs on 
 ## Higher resolution
 
 The game renders at 720p by default. To render at a higher resolution, close the game, right-click the "NHL 2K8 Recompiled" shortcut, choose Properties, and add ` --resolution_scale=2` to the end of the Target box (2 gives 1440p, 3 gives 4K). This needs a stronger graphics card. A tester with a Ryzen 7 7800X3D and a Radeon RX 7900 XTX played full matches at 2 with no slowdown. Changing the display resolution in the F4 settings screen only stretches the 720p picture.
+
+## Texture dump (for modders)
+
+To find the game's textures, for example for a graphics mod, create an empty folder and add ` --dump_textures=C:\path\to\that\folder` to the end of the Target box (as described in "Higher resolution"). While you play, every texture the game loads is written there once, as raw data exactly as it sits in the console's memory (base level only, no conversion). The file name holds what you need to decode it: size, format number, endianness, tiling, pitch, mip count and a hash, for example `128x128_f20_e1_t1_p128_m0_3B48AB23F2F44A11.bin`. Most textures are tiled and need to be untiled before they can be viewed. Leave the option out for normal play; without it nothing is written.
 
 ## Legend player names
 
